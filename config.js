@@ -55,6 +55,7 @@ window.WEDDING = {
 
   photos: {
     hero: "",     // ảnh bìa tràn màn hình (dọc, nên 3:4 hoặc 9:16)
+    heroWide: "", // ảnh bìa ngang cho màn hình máy tính (16:9). Để trống thì dùng `hero`.
     bride: "",    // chân dung cô dâu (dọc 3:4)
     groom: "",    // chân dung chú rể (dọc 3:4)
     story: "",    // ảnh đôi ở phần "Our Story" (dọc)
@@ -77,7 +78,7 @@ window.WEDDING = {
   ],
 
   // Đường dẫn file nhạc nền, VD "assets/music/song.mp3". Để trống thì ẩn nút nhạc.
-  music: "",
+  music: "assets/music/thiepcuoi.mp3",
 
   /*
    * RSVP: dán URL nhận dữ liệu (VD Google Apps Script Web App ghi vào Google Sheet — xem README).

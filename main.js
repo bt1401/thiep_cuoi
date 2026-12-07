@@ -48,13 +48,15 @@
   document.title = "Thiệp cưới " + couple;
 
   /* ---------- Ảnh bìa ---------- */
-  setPhoto($("photo-hero"), W.photos.hero);
+  var wide = window.matchMedia && matchMedia("(min-width: 860px)").matches;
+  // Màn hình rộng ưu tiên ảnh bìa ngang (photos.heroWide) nếu có.
+  setPhoto($("photo-hero"), (wide && W.photos.heroWide) || W.photos.hero);
   $("hero-names").textContent = couple;
   $("hero-date").textContent = party.dots;
 
   // Cánh hoa rơi
   if (!reduced) {
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0, petals = wide ? 34 : 16; i < petals; i++) {
       var p = el("span", "petal");
       var size = 8 + Math.random() * 10;
       p.style.cssText =
