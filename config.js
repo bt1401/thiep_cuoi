@@ -40,7 +40,7 @@ window.WEDDING = {
     lunar: "Tức ngày 28 tháng 11 năm Bính Ngọ",
     kind: "Trung tâm Tiệc cưới – Hội nghị",
     place: "Mipec Palace",
-    hall: "Sảnh tầng 2",
+    hall: "Sảnh tầng 1",
     address: "Số 229 Tây Sơn, Phường Kim Liên, Hà Nội",
     mapQuery: "Mipec Palace, 229 Tây Sơn, Hà Nội",
   },
