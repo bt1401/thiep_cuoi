@@ -106,7 +106,7 @@ Muốn gom về Google Sheet **và** hiện lời chúc của khách lên thiệ
    function doPost(e) {
      var d = JSON.parse(e.postData.contents);
      SpreadsheetApp.getActiveSheet().appendRow([
-       new Date(), d.title, d.name, d.attend, d.guests, d.message, d.side
+       new Date(), d.title, d.name, d.attend, d.guests, d.message, d.side, d.type || "rsvp"
      ]);
      return ContentService.createTextOutput("ok");
    }
@@ -128,7 +128,7 @@ Muốn gom về Google Sheet **và** hiện lời chúc của khách lên thiệ
 2. Deploy → New deployment → Web app → *Execute as: Me*, *Who has access: Anyone*.
 3. Dán URL `/exec` vào `rsvpEndpoint` trong `config.js`.
 
-Cột trong Sheet theo thứ tự: thời gian · danh xưng · họ tên · tham dự · số người · lời chúc · bên nhà.
+Cột trong Sheet theo thứ tự: thời gian · danh xưng · họ tên · tham dự · số người · lời chúc · bên nhà · loại (`rsvp` hoặc `wish`). Xác nhận tham dự và gửi lời chúc là hai form riêng nên thành hai dòng riêng; dòng `wish` để trống cột tham dự/số người.
 
 > Mỗi lần sửa code Apps Script phải **Deploy → Manage deployments → Edit → New version**,
 > nếu không URL `/exec` vẫn chạy bản cũ.

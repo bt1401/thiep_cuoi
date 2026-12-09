@@ -70,8 +70,10 @@
     </defs>
   </svg>
 
-  <!-- Màn mở thiệp -->
+  <!-- Màn mở thiệp: hai tấm rèm nhung kéo sang hai bên như mở màn sân khấu -->
   <div class="gate" id="gate" hidden>
+    <div class="curtain l" aria-hidden="true"></div>
+    <div class="curtain r" aria-hidden="true"></div>
     <div class="gate-inner">
       <p class="gate-eyebrow">Thiệp mời cưới</p>
       <p class="gate-mono" id="gate-mono" aria-hidden="true"></p>
@@ -125,6 +127,7 @@
     <!-- 4. Album ảnh -->
     <section class="gallery-sec" id="gallery-sec">
       <h2 class="label reveal">Album ảnh</h2>
+      <div class="marquee reveal" id="marquee" aria-hidden="true" hidden><div class="marquee-track" id="marquee-track"></div></div>
       <div class="gallery" id="gallery"></div>
     </section>
 
@@ -195,22 +198,53 @@
             <button type="button" class="step" data-step="1" aria-label="Thêm một người">+</button>
           </div>
         </div>
-        <label class="field">
-          <span>Lời chúc (không bắt buộc)</span>
-          <textarea name="message" rows="3" maxlength="500" placeholder="Gửi lời chúc tới cô dâu chú rể"></textarea>
-        </label>
-        <div class="chips" id="wish-samples" aria-label="Lời chúc gợi ý"></div>
         <button class="btn" type="submit">Gửi xác nhận</button>
         <p class="form-msg" id="rsvp-msg" role="status"></p>
       </form>
     </section>
 
-    <!-- 9. Sổ lưu bút -->
-    <section class="wishes-sec" id="wishes-sec" hidden>
+    <!-- 9. Sổ lưu bút: form gửi lời chúc + các lời chúc (máy tính: 2 cột, điện thoại: form trên, lời chúc dưới) -->
+    <section class="wishes-sec" id="wishes-sec">
       <h2 class="label reveal">Sổ lưu bút</h2>
-      <p class="sub reveal">Lời chúc từ những người thương mến</p>
-      <div class="wishes" id="wishes"></div>
-      <button class="link" type="button" id="wishes-more" hidden>Xem thêm lời chúc</button>
+      <p class="sub reveal">Gửi lời chúc tới cô dâu chú rể và đọc lời chúc từ những người thương mến</p>
+      <div class="guestbook">
+        <form class="rsvp-form reveal" id="wish-form" novalidate>
+          <h2>Gửi lời chúc</h2>
+          <div class="row">
+            <label class="field field-title">
+              <span>Danh xưng</span>
+              <select name="title" id="wish-title"></select>
+            </label>
+            <label class="field">
+              <span>Họ và tên</span>
+              <input type="text" name="name" autocomplete="name" placeholder="Nhập tên của bạn" required maxlength="80">
+            </label>
+          </div>
+          <div class="field">
+            <span>Lời chúc</span>
+            <div class="wish-box">
+              <textarea name="message" rows="4" maxlength="500" placeholder="Gửi lời chúc tới cô dâu chú rể" aria-label="Lời chúc" required></textarea>
+              <!-- Icon nằm trong ô nhập: gợi ý lời chúc + chèn biểu cảm. Bảng mở dạng pop-up, không đẩy bố cục. -->
+              <div class="wish-tools">
+                <button type="button" class="tool-btn" id="tool-samples" aria-expanded="false" aria-controls="wish-samples" aria-label="Gợi ý lời chúc" title="Gợi ý lời chúc">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+                </button>
+                <button type="button" class="tool-btn" id="tool-emoji" aria-expanded="false" aria-controls="wish-emoji" aria-label="Chèn biểu cảm" title="Chèn biểu cảm">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.2a4.6 4.6 0 0 0 8 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+                </button>
+              </div>
+              <div class="tool-panel chips" id="wish-samples" aria-label="Lời chúc gợi ý" hidden></div>
+              <div class="tool-panel emoji-grid" id="wish-emoji" aria-label="Biểu cảm" hidden></div>
+            </div>
+          </div>
+          <button class="btn" type="submit">Gửi lời chúc</button>
+          <p class="form-msg" id="wish-msg" role="status"></p>
+        </form>
+        <div class="wishes-col">
+          <div class="wishes" id="wishes"></div>
+          <button class="link" type="button" id="wishes-more" hidden>Xem thêm lời chúc</button>
+        </div>
+      </div>
     </section>
 
     <!-- 10. Mừng cưới (chỉ hiện khi có `gifts` trong config) -->
@@ -239,8 +273,7 @@
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
   </button>
 
-  <div class="menu-scrim" id="menu-scrim" hidden></div>
-  <nav class="menu-panel" id="menu-panel" aria-label="Mục lục thiệp" hidden></nav>
+  <nav class="menu-dock" id="menu-panel" aria-label="Mục lục thiệp" hidden></nav>
   <button id="menu-btn" class="fab fab-menu" type="button" aria-label="Mở mục lục" aria-expanded="false" aria-controls="menu-panel" hidden>
     <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>

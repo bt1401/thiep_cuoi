@@ -19,6 +19,42 @@
 
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------- Hiệu ứng xuất hiện khi cuộn ---------- */
+  // watch(node): bật class `in` khi phần tử lọt vào màn hình, tắt khi ra ngoài (hiệu ứng lặp mỗi lần cuộn tới). Gọi được cho cả phần tử dựng sau.
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      // Lọt vào màn hình thì chạy hiệu ứng; ra khỏi màn hình thì đặt lại để lần cuộn tới sau chạy lại.
+      en.target.classList.toggle("in", en.isIntersecting);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
+  var watch = function (n) { if (io) io.observe(n); else n.classList.add("in"); };
+  // fx(node, kiểu, thứ tự): chọn kiểu xuất hiện (left / right / zoom / wipe / bloom) + độ trễ so le.
+  var fx = function (n, kind, order) {
+    if (kind) n.dataset.fx = kind;
+    if (order) n.style.setProperty("--d", (order * 110) + "ms");
+    return n;
+  };
+  // Tách tiêu đề thành từng chữ cái để hiện lần lượt (chỉ dùng cho chữ in, không dùng cho chữ viết tay).
+  var splitLetters = function (n) {
+    var text = n.textContent.trim();
+    if (reduced || !text) return;
+    n.setAttribute("aria-label", text);
+    n.textContent = "";
+    n.classList.add("split");
+    var i = 0;
+    text.split(/\s+/).forEach(function (word, w) {
+      if (w) n.appendChild(document.createTextNode(" "));
+      var wrap = el("span", "word");
+      wrap.setAttribute("aria-hidden", "true");
+      Array.from(word.normalize("NFC")).forEach(function (ch) {
+        var s = el("span", "ch", ch);
+        s.style.setProperty("--i", i++);
+        wrap.appendChild(s);
+      });
+      n.appendChild(wrap);
+    });
+  };
+
   // ?side=bride|groom — khách bên nào. Dùng để xếp họ nhà đó lên trước.
   var side = (qs.get("side") || "").toLowerCase();
   if (side !== "bride" && side !== "groom") side = "";
@@ -122,6 +158,7 @@
       el("h3", "", f.label), el("p", "parent", f.father), el("p", "parent", f.mother),
       photo, el("p", "role", person.role), el("p", "person", person.full)
     );
+    fx(box, $("families").children.length ? "right" : "left");
     $("families").appendChild(box);
   });
 
@@ -130,10 +167,12 @@
   setPhoto($("photo-story"), W.photos.story);
 
   (W.story.timeline || []).forEach(function (t) {
-    var li = el("li", "tl-item reveal");
+    var li = fx(el("li", "tl-item reveal"), "left");
     if (t.date) li.appendChild(el("span", "tl-date", t.date));
     if (t.title) li.appendChild(el("h3", "", t.title));
     if (t.text) li.appendChild(el("p", "", t.text));
+    // Ảnh kèm mốc thời gian (không bắt buộc): { …, photo: "assets/images/…" }
+    if (t.photo) { var tp = el("div", "tl-photo ph"); setPhoto(tp, t.photo); li.appendChild(tp); }
     $("timeline").appendChild(li);
   });
 
@@ -152,7 +191,7 @@
   var shots = gallery.filter(Boolean); // chỉ những ô đã có ảnh mới mở được lightbox
   if (!gallery.length) $("gallery-sec").hidden = true;
   gallery.forEach(function (src, i) {
-    var b = el("button", "ph reveal");
+    var b = fx(el("button", "ph reveal"), "zoom", i % 3);
     b.type = "button";
     setPhoto(b, src);
     if (src) {
@@ -164,6 +203,19 @@
     $("gallery").appendChild(b);
   });
 
+  // Dải ảnh tự trôi ngang phía trên album (chỉ khi có từ 4 ảnh thật trở lên).
+  if (shots.length >= 4 && !reduced) {
+    var track = $("marquee-track");
+    shots.concat(shots).forEach(function (src, i) {
+      var cell = el("div", "marquee-item ph");
+      setPhoto(cell, src);
+      cell.addEventListener("click", function () { openLightbox(i % shots.length, null); });
+      track.appendChild(cell);
+    });
+    track.style.animationDuration = (shots.length * 5) + "s";
+    $("marquee").hidden = false;
+  }
+
   var lightbox = $("lightbox");
   var lbImg = lightbox.querySelector("img");
   var lbCount = $("lightbox-count");
@@ -173,6 +225,9 @@
 
   function showShot(i) {
     lbIndex = (i + shots.length) % shots.length;
+    lbImg.classList.remove("swap");
+    void lbImg.offsetWidth; // khởi động lại hiệu ứng mỗi lần đổi ảnh
+    lbImg.classList.add("swap");
     lbImg.src = shots[lbIndex];
     lbImg.alt = "Ảnh cưới " + (lbIndex + 1) + " trên " + shots.length;
     lbCount.textContent = (lbIndex + 1) + " / " + shots.length;
@@ -209,8 +264,7 @@
   }, { passive: true });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !$("menu-panel").hidden) { closeMenu(); return; }
-    if (lightbox.hidden) return;
+        if (lightbox.hidden) return;
     if (e.key === "Escape") closeLightbox();
     else if (e.key === "ArrowRight") showShot(lbIndex + 1);
     else if (e.key === "ArrowLeft") showShot(lbIndex - 1);
@@ -266,10 +320,22 @@
       return;
     }
     var s = Math.floor(left / 1000);
-    units.d.textContent = Math.floor(s / 86400);
-    units.h.textContent = Math.floor(s / 3600) % 24;
-    units.m.textContent = Math.floor(s / 60) % 60;
-    units.s.textContent = s % 60;
+    setUnit("d", Math.floor(s / 86400));
+    setUnit("h", Math.floor(s / 3600) % 24);
+    setUnit("m", Math.floor(s / 60) % 60);
+    setUnit("s", s % 60);
+  }
+  // Số nào đổi thì lật một nhịp (lần hiển thị đầu tiên không lật).
+  function setUnit(u, v) {
+    var n = units[u], text = String(v);
+    if (n.textContent === text) return;
+    var first = !n.dataset.set;
+    n.dataset.set = "1";
+    n.textContent = text;
+    if (first || reduced) return;
+    n.classList.remove("flip");
+    void n.offsetWidth;
+    n.classList.add("flip");
   }
   tick();
   if (party.at - Date.now() > 0) timer = setInterval(tick, 1000);
@@ -366,7 +432,7 @@
     $("gift").hidden = false;
     $("gift-note").textContent = W.giftNote || "";
     gifts.forEach(function (g) {
-      var card = el("div", "gift-card reveal");
+      var card = fx(el("div", "gift-card reveal"), "zoom", $("gift-list").children.length);
       card.appendChild(el("h3", "", g.label));
       if (g.qr) { var q = new Image(); q.alt = "Mã QR chuyển khoản " + g.label; q.loading = "lazy"; q.src = g.qr; card.appendChild(q); }
       if (g.bank) card.appendChild(el("p", "", g.bank));
@@ -382,7 +448,7 @@
   if (contacts.length) {
     $("contact-sec").hidden = false;
     contacts.forEach(function (c) {
-      var card = el("div", "contact-card reveal");
+      var card = fx(el("div", "contact-card reveal"), "zoom", $("contact-list").children.length);
       if (c.label) card.appendChild(el("p", "contact-label", c.label));
       if (c.name) card.appendChild(el("p", "contact-name", c.name));
       var tel = el("a", "contact-phone", c.phone);
@@ -422,20 +488,34 @@
     btn.addEventListener("click", function () {
       if (audio.paused) fadeIn(); else audio.pause();
     });
+
+    // Chuyển sang tab/ứng dụng khác thì tạm dừng nhạc; quay lại thiệp thì phát tiếp.
+    // Chỉ phát tiếp nếu nhạc đang phát lúc rời đi (khách đã tắt tay thì giữ nguyên tắt).
+    var resumeOnReturn = false;
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        resumeOnReturn = !audio.paused;
+        if (resumeOnReturn) audio.pause();
+      } else if (resumeOnReturn) {
+        resumeOnReturn = false;
+        fadeIn();
+      }
+    });
   }
 
   /* ---------- Màn mở thiệp (tắt bằng gate: false trong config hoặc ?gate=0) ---------- */
   var gate = $("gate");
   if (W.gate !== false && qs.get("gate") !== "0") {
     var m = $("gate-mono");
-    m.append(W.bride.short.charAt(0), el("i", "", "&"), W.groom.short.charAt(0));
+    // Hai chữ cái đầu lồng vào nhau trong vòng tròn, dấu & nhỏ ở giữa.
+    m.append(el("span", "mono-a", W.bride.short.charAt(0)), el("i", "", "&"), el("span", "mono-b", W.groom.short.charAt(0)));
     $("gate-names").textContent = W.bride.name + " – " + W.groom.name;
     $("gate-date").textContent = party.dots;
     $("gate-guest").textContent = guest || "Quý khách";
     var sideLabel = side && W.sideLabels && W.sideLabels[side];
     if (sideLabel) { $("gate-side").textContent = sideLabel; $("gate-side").hidden = false; }
     gate.hidden = false;
-    document.documentElement.classList.add("locked");
+    document.documentElement.classList.add("gate-lock", "gate-wait");
 
     // Chờ ảnh bìa tải xong rồi mới cho mở, để thiệp không hiện ra lúc còn trống.
     var gateBtn = $("gate-btn");
@@ -455,10 +535,18 @@
     }
 
     gateBtn.addEventListener("click", function () {
-      gate.classList.add("open");
-      document.documentElement.classList.remove("locked");
+      if (gate.classList.contains("opening")) return;
       if (audio) fadeIn(); // cú chạm này cho phép trình duyệt phát nhạc
-      setTimeout(function () { gate.hidden = true; }, 1300);
+      // Chữ mờ đi, hai tấm rèm kéo sang hai bên, diềm kéo lên, rồi cả màn tan.
+      gate.classList.add("opening");
+      // Cho cuộn ngay từ lúc rèm bắt đầu mở (thanh cuộn vốn đã có sẵn nên bố cục không xô).
+      document.documentElement.classList.remove("gate-lock");
+      // Chữ trên bìa thiệp bắt đầu hiện khi rèm vừa hé.
+      setTimeout(function () { document.documentElement.classList.remove("gate-wait"); }, reduced ? 0 : 900);
+      setTimeout(function () {
+        gate.classList.add("open");
+        setTimeout(function () { gate.hidden = true; }, 900);
+      }, reduced ? 0 : 2300);
     });
   } else if (audio) {
     // Không có màn mở thiệp: bật nhạc ở lần chạm đầu tiên của khách.
@@ -476,18 +564,36 @@
   var SHOWN = 6;
   var shown = SHOWN;
 
-  function renderWishes() {
-    if (!allWishes.length) { $("wishes-sec").hidden = true; return; }
-    $("wishes-sec").hidden = false;
+  // from/to: khoảng thẻ mới cần hiệu ứng trôi lên lần lượt; các thẻ cũ giữ nguyên, không nháy lại.
+  function renderWishes(from, to) {
     wishesBox.textContent = "";
-    allWishes.slice(0, shown).forEach(function (w) {
-      var card = el("div", "wish reveal in");
+    if (!allWishes.length) {
+      wishesBox.appendChild(el("p", "wishes-empty", "Hãy là người đầu tiên gửi lời chúc nhé!"));
+      moreBtn.hidden = true;
+      return;
+    }
+    if (from == null) { from = 0; to = shown; }
+    allWishes.slice(0, shown).forEach(function (w, i) {
+      var fresh = i >= from && i < to;
+      var card = el("div", fresh ? "wish reveal" : "wish reveal in");
       card.append(el("p", "wish-msg", w.message), el("p", "wish-name", "— " + w.name));
       wishesBox.appendChild(card);
+      if (fresh) { fx(card, null, i - from); watch(card); }
     });
     moreBtn.hidden = allWishes.length <= shown;
+    syncWishHeight();
   }
-  moreBtn.addEventListener("click", function () { shown += SHOWN; renderWishes(); });
+  moreBtn.addEventListener("click", function () { shown += SHOWN; renderWishes(shown - SHOWN, shown); });
+
+  // Khung lời chúc chỉ cao bằng khung "Gửi lời chúc" (trừ chỗ của nút "Xem thêm"); dài hơn thì cuộn.
+  function syncWishHeight() {
+    var f = $("wish-form");
+    if (!f) return;
+    var h = f.offsetHeight - (moreBtn.hidden ? 0 : moreBtn.offsetHeight + 24);
+    if (h > 200) wishesBox.style.setProperty("--gb-h", h + "px");
+  }
+  window.addEventListener("resize", syncWishHeight);
+  if (window.ResizeObserver) new ResizeObserver(syncWishHeight).observe($("wish-form"));
   renderWishes();
 
   // Lấy thêm lời chúc khách đã gửi (Apps Script trả JSON qua doGet).
@@ -509,6 +615,90 @@
       .then(settle);
   }
 
+  /* ---------- Dropdown tự vẽ (thay cho <select> gốc để đồng bộ giao diện) ---------- */
+  // Giữ <select> ẩn làm nguồn giá trị; sau khi gán `select.value` bằng code thì gọi select._sync().
+  function enhanceSelect(select) {
+    var wrap = el("div", "dd");
+    var btn = el("button", "dd-btn");
+    btn.type = "button";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    var list = el("ul", "dd-list");
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+    var items = [];
+    var active = -1;
+
+    Array.prototype.forEach.call(select.options, function (o, i) {
+      var li = el("li", "dd-opt", o.text);
+      li.setAttribute("role", "option");
+      li.dataset.value = o.value;
+      li.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); pick(i); });
+      li.addEventListener("mousemove", function () { setActive(i); });
+      list.appendChild(li);
+      items.push(li);
+    });
+
+    function sync() {
+      var i = Math.max(0, select.selectedIndex);
+      btn.textContent = select.options[i].text;
+      btn.classList.toggle("empty", !select.value);
+      items.forEach(function (li, k) { li.setAttribute("aria-selected", k === i ? "true" : "false"); });
+    }
+    function setActive(i) {
+      active = i;
+      items.forEach(function (li, k) { li.classList.toggle("active", k === i); });
+      if (items[i]) items[i].scrollIntoView({ block: "nearest" });
+    }
+    function open() {
+      list.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      setActive(Math.max(0, select.selectedIndex));
+    }
+    function close() {
+      list.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+    }
+    function pick(i) {
+      var changed = select.selectedIndex !== i;
+      select.selectedIndex = i;
+      sync();
+      close();
+      btn.focus();
+      if (changed) select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (list.hidden) open(); else close();
+    });
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { if (!list.hidden) { e.preventDefault(); close(); } return; }
+      var k = e.key;
+      if (k === "ArrowDown" || k === "ArrowUp") {
+        e.preventDefault();
+        if (list.hidden) { open(); return; }
+        setActive(Math.min(items.length - 1, Math.max(0, active + (k === "ArrowDown" ? 1 : -1))));
+      } else if (k === "Enter" || k === " ") {
+        e.preventDefault();
+        if (list.hidden) open(); else pick(active);
+      } else if (k === "Tab") {
+        close();
+      }
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (!wrap.contains(e.target)) close();
+    });
+
+    select.classList.add("dd-native");
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    select.parentNode.insertBefore(wrap, select.nextSibling);
+    wrap.append(btn, list);
+    select._sync = sync;
+    sync();
+  }
+
   /* ---------- 8. Xác nhận tham dự ---------- */
   var form = $("rsvp-form");
   var msg = $("rsvp-msg");
@@ -516,7 +706,6 @@
   // Lấy ô theo tên thay vì form.<tên>: tránh lệ thuộc vào named access của trình duyệt.
   var fld = function (name) { return form.querySelector("[name=" + name + "]"); };
   var nameInput = fld("name");
-  var msgInput = fld("message");
   var attendRadios = form.querySelectorAll("[name=attend]");
   var attendValue = function () {
     var r = form.querySelector("[name=attend]:checked");
@@ -527,6 +716,7 @@
   var titleSel = $("rsvp-title");
   titleSel.appendChild(new Option("—", ""));
   (W.titles || []).forEach(function (t) { titleSel.appendChild(new Option(t, t)); });
+  enhanceSelect(titleSel);
 
   // Số người đi cùng — chỉ hỏi khi khách chọn "có tham dự"
   var guestsField = $("guests-field");
@@ -543,25 +733,13 @@
   attendRadios.forEach(function (r) { r.addEventListener("change", syncAttend); });
   syncAttend();
 
-  // Lời chúc gợi ý
-  (W.wishSamples || []).forEach(function (s) {
-    var chip = el("button", "chip", s);
-    chip.type = "button";
-    chip.addEventListener("click", function () {
-      msgInput.value = s;
-      msgInput.focus();
-    });
-    $("wish-samples").appendChild(chip);
-  });
-
   if (guest) nameInput.value = guest;
   // Đã xác nhận ở lần vào trước thì điền lại cho khách khỏi gõ.
   try {
     var saved = JSON.parse(localStorage.getItem("wedding-rsvp") || "null");
     if (saved && saved.name) {
       nameInput.value = saved.name;
-      if (saved.title) titleSel.value = saved.title;
-      if (saved.message) msgInput.value = saved.message;
+      if (saved.title) { titleSel.value = saved.title; titleSel._sync(); }
       if (saved.guests) guestsInput.value = saved.guests;
       attendRadios.forEach(function (r) { r.checked = r.value === saved.attend; });
       syncAttend();
@@ -586,7 +764,7 @@
       name: nameInput.value.trim(),
       attend: attend,
       guests: attend === "yes" ? (parseInt(guestsInput.value, 10) || 1) : 0,
-      message: msgInput.value.trim(),
+      message: "",
       side: side,
       at: new Date().toISOString(),
     };
@@ -606,10 +784,6 @@
       submit.disabled = true;
       submit.dataset.sent = "1";
       submit.textContent = "Đã gửi ✓";
-      if (data.message) {
-        allWishes.unshift({ name: (data.title ? data.title + " " : "") + data.name, message: data.message });
-        renderWishes();
-      }
     };
 
     if (!W.rsvpEndpoint) { done(); return; }
@@ -631,6 +805,145 @@
     });
   });
 
+  /* ---------- 8b. Gửi lời chúc (tách riêng khỏi xác nhận tham dự) ---------- */
+  var wishForm = $("wish-form");
+  var wishMsg = $("wish-msg");
+  var wishSubmit = wishForm.querySelector("button[type=submit]");
+  var wishName = wishForm.querySelector("[name=name]");
+  var wishText = wishForm.querySelector("[name=message]");
+  var wishTitle = $("wish-title");
+  wishTitle.appendChild(new Option("—", ""));
+  (W.titles || []).forEach(function (t) { wishTitle.appendChild(new Option(t, t)); });
+  enhanceSelect(wishTitle);
+
+  // Gợi ý lời chúc theo danh xưng (Cô/Chú/Bác -> "cháu", Anh/Chị -> "em", Em -> "anh chị", Bạn -> "bạn").
+  function renderSamples() {
+    var ws = W.wishSamples || {};
+    var list = Array.isArray(ws) ? ws : (ws[(ws.groups || {})[wishTitle.value]] || ws.default || []);
+    var box = $("wish-samples");
+    box.textContent = "";
+    list.forEach(function (s) {
+      var chip = el("button", "chip", s);
+      chip.type = "button";
+      chip.addEventListener("click", function () {
+        wishText.value = s;
+        wishText.focus();
+        samplesBox.hidden = true;
+        samplesBtn.setAttribute("aria-expanded", "false");
+        samplesBtn.classList.remove("on");
+      });
+      box.appendChild(chip);
+    });
+  }
+  wishTitle.addEventListener("change", renderSamples);
+
+  // Hai nút công cụ: mở bảng gợi ý lời chúc / bảng biểu cảm (mở cái này thì đóng cái kia).
+  var samplesBox = $("wish-samples"), emojiBox = $("wish-emoji");
+  var samplesBtn = $("tool-samples"), emojiBtn = $("tool-emoji");
+  function togglePanel(panel, btn, other, otherBtn) {
+    var open = panel.hidden;
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.classList.toggle("on", open);
+    other.hidden = true;
+    otherBtn.setAttribute("aria-expanded", "false");
+    otherBtn.classList.remove("on");
+  }
+  samplesBtn.addEventListener("click", function () { togglePanel(samplesBox, samplesBtn, emojiBox, emojiBtn); });
+  function closePanels() {
+    samplesBox.hidden = emojiBox.hidden = true;
+    [samplesBtn, emojiBtn].forEach(function (b) { b.setAttribute("aria-expanded", "false"); b.classList.remove("on"); });
+  }
+  // Bấm ra ngoài hoặc nhấn Esc thì đóng pop-up.
+  document.addEventListener("pointerdown", function (e) {
+    if (!e.target.closest(".wish-box")) closePanels();
+  });
+  wishForm.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanels(); });
+  emojiBtn.addEventListener("click", function () { togglePanel(emojiBox, emojiBtn, samplesBox, samplesBtn); });
+
+  // Chèn biểu cảm tại vị trí con trỏ trong ô lời chúc.
+  var EMOJIS = ["❤️", "💕", "💖", "💍", "💐", "🌹", "🌸", "🥂", "🎉", "🎊", "🥰", "😍", "😊", "😘", "🙏", "👏", "✨", "🌟", "💑", "👰", "🤵", "🍾", "🎂", "💝"];
+  EMOJIS.forEach(function (em) {
+    var b = el("button", "emoji", em);
+    b.type = "button";
+    b.setAttribute("aria-label", "Chèn " + em);
+    b.addEventListener("click", function () {
+      var max = wishText.maxLength > 0 ? wishText.maxLength : 500;
+      var s = wishText.selectionStart == null ? wishText.value.length : wishText.selectionStart;
+      var e2 = wishText.selectionEnd == null ? s : wishText.selectionEnd;
+      var next = wishText.value.slice(0, s) + em + wishText.value.slice(e2);
+      if (next.length > max) return;
+      wishText.value = next;
+      wishText.focus();
+      wishText.setSelectionRange(s + em.length, s + em.length);
+      wishForm.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    emojiBox.appendChild(b);
+  });
+
+  if (guest) wishName.value = guest;
+  try {
+    var savedWish = JSON.parse(localStorage.getItem("wedding-rsvp") || "null");
+    if (savedWish && savedWish.name) {
+      wishName.value = savedWish.name;
+      if (savedWish.title) { wishTitle.value = savedWish.title; wishTitle._sync(); }
+    }
+  } catch (err) { /* private mode */ }
+  renderSamples();
+
+  wishForm.addEventListener("input", function () {
+    if (wishSubmit.disabled && wishSubmit.dataset.sent) {
+      wishSubmit.disabled = false;
+      wishSubmit.textContent = "Gửi lời chúc";
+      delete wishSubmit.dataset.sent;
+    }
+  });
+
+  wishForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var data = {
+      type: "wish",
+      title: wishTitle.value,
+      name: wishName.value.trim(),
+      attend: "",
+      guests: "",
+      message: wishText.value.trim(),
+      side: side,
+      at: new Date().toISOString(),
+    };
+    wishMsg.className = "form-msg";
+    if (!data.name || !data.message) {
+      wishMsg.textContent = !data.name ? "Bạn vui lòng nhập họ và tên." : "Bạn vui lòng nhập lời chúc.";
+      wishMsg.classList.add("error");
+      (!data.name ? wishName : wishText).focus();
+      return;
+    }
+    var done = function () {
+      wishMsg.textContent = "Cảm ơn " + data.name + " đã gửi lời chúc!";
+      wishSubmit.disabled = true;
+      wishSubmit.dataset.sent = "1";
+      wishSubmit.textContent = "Đã gửi ✓";
+      allWishes.unshift({ name: (data.title ? data.title + " " : "") + data.name, message: data.message });
+      renderWishes(0, 1);
+      burstHearts(wishSubmit);
+    };
+    if (!W.rsvpEndpoint) { done(); return; }
+    wishSubmit.disabled = true;
+    wishMsg.textContent = "Đang gửi…";
+    fetch(W.rsvpEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(data),
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      done();
+    }).catch(function () {
+      wishSubmit.disabled = false;
+      wishMsg.textContent = "Gửi chưa thành công, bạn thử lại giúp nhé.";
+      wishMsg.classList.add("error");
+    });
+  });
+
   /* ---------- Chia sẻ ---------- */
   $("share-btn").addEventListener("click", function () {
     var b = this, label = b.textContent;
@@ -647,47 +960,53 @@
   });
 
   /* ---------- Mục lục (nút ba gạch góc phải dưới) ---------- */
-  var menuBtn = $("menu-btn");
   var menuPanel = $("menu-panel");
-  var menuScrim = $("menu-scrim");
-
+  menuPanel.hidden = false;
+  var menuBtn = $("menu-btn");
   function closeMenu() {
-    menuPanel.hidden = true;
-    menuScrim.hidden = true;
+    menuPanel.classList.remove("show");
     menuBtn.classList.remove("open");
     menuBtn.setAttribute("aria-expanded", "false");
     menuBtn.setAttribute("aria-label", "Mở mục lục");
   }
   function openMenu() {
-    menuPanel.hidden = false;
-    menuScrim.hidden = false;
+    menuPanel.classList.add("show");
     menuBtn.classList.add("open");
     menuBtn.setAttribute("aria-expanded", "true");
     menuBtn.setAttribute("aria-label", "Đóng mục lục");
-    var first = menuPanel.querySelector("a");
-    if (first) first.focus();
   }
   menuBtn.addEventListener("click", function () {
-    if (menuPanel.hidden) openMenu(); else closeMenu();
+    if (menuPanel.classList.contains("show")) closeMenu(); else openMenu();
   });
-  menuScrim.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMenu();
+  });
 
-  // Dựng sau khi biết chắc phần nào hiện phần nào ẩn (sổ lưu bút tải về không đồng bộ).
+  // Icon (SVG path) cho từng mục; nhãn chữ chỉ hiện khi rê chuột / focus.
+  var ICONS = {
+    invite: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
+    wish: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    rsvp: '<path d="M5 12.5 10 17.5 19 7.5"/><circle cx="12" cy="12" r="9.5"/>',
+    gift: '<path d="M4 11h16v9H4z"/><path d="M3 7h18v4H3z"/><path d="M12 7v13"/><path d="M12 7c-2-3-5-3-5-1s3 1 5 1zm0 0c2-3 5-3 5-1s-3 1-5 1z"/>'
+  };
+
   var menuBuilt = false;
   function buildMenu() {
     if (menuBuilt) return;
     menuBuilt = true;
     // `focus`: ô được đưa con trỏ vào sau khi cuộn tới nơi.
     var items = [
-      { id: "invite", label: "Thiệp mời" },
-      { id: "rsvp", label: "Gửi lời chúc", focus: msgInput },
-      { id: "rsvp", label: "Xác nhận tham dự", focus: nameInput },
-      { id: "gift", label: "Mừng cưới" },
+      { id: "invite", icon: "invite", label: "Thiệp mời" },
+      { id: "wishes-sec", icon: "wish", label: "Sổ lưu bút", focus: wishName },
+      { id: "rsvp", icon: "rsvp", label: "Xác nhận tham dự", focus: nameInput },
+      { id: "gift", icon: "gift", label: "Mừng cưới" },
     ].filter(function (it) { return !$(it.id).hidden; });
 
     items.forEach(function (it) {
-      var a = el("a", "", it.label);
+      var a = el("a", "dock-item");
       a.href = "#" + it.id;
+      a.setAttribute("aria-label", it.label);
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[it.icon] + '</svg><span class="dock-tip">' + it.label + '</span>';
       a.addEventListener("click", function (e) {
         e.preventDefault();
         closeMenu();
@@ -698,7 +1017,7 @@
       menuPanel.appendChild(a);
     });
 
-    // Nút ba gạch chỉ hiện khi khách đã rời khỏi bìa thiệp.
+    // Thanh icon chỉ hiện khi khách đã rời khỏi bìa thiệp.
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         menuBtn.hidden = entries[0].isIntersecting;
@@ -710,16 +1029,58 @@
   }
   if (!W.rsvpEndpoint) buildMenu();
 
-  /* ---------- Hiệu ứng cuộn ---------- */
-  var reveals = document.querySelectorAll(".reveal:not(.in)");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    reveals.forEach(function (n) { io.observe(n); });
-  } else {
-    reveals.forEach(function (n) { n.classList.add("in"); });
+  /* ---------- Hoạt ảnh: kiểu xuất hiện theo từng phần ---------- */
+  document.querySelectorAll(".label").forEach(splitLetters);
+  document.querySelectorAll(".script-title, .save-title, .venue-name").forEach(function (n) { fx(n, "wipe"); });
+  document.querySelectorAll(".sprig.reveal").forEach(function (n) { fx(n, "bloom"); });
+  fx($("photo-story"), "zoom");
+  fx($("calendar"), "zoom");
+  fx($("map"), "zoom");
+  document.querySelectorAll("#countdown > div").forEach(function (n, i) { n.style.setProperty("--d", (i * 120) + "ms"); });
+  document.querySelectorAll(".rsvp-form").forEach(function (n) { fx(n, "zoom"); });
+  document.querySelectorAll(".reveal:not(.in)").forEach(watch);
+
+  // Bắn tim từ nút gửi khi lời chúc gửi thành công.
+  function burstHearts(from) {
+    if (reduced || !from.animate) return;
+    var r = from.getBoundingClientRect();
+    for (var i = 0; i < 22; i++) {
+      var h = el("span", "burst-heart", i % 4 === 0 ? "✦" : "♥");
+      var size = 12 + Math.random() * 16;
+      h.style.cssText = "left:" + (r.left + r.width * Math.random()) + "px;top:" + (r.top + r.height / 2) + "px;font-size:" + size + "px";
+      document.body.appendChild(h);
+      var dx = (Math.random() - 0.5) * 260, dy = -(120 + Math.random() * 240);
+      h.animate([
+        { transform: "translate(0,0) scale(.4) rotate(0deg)", opacity: 0 },
+        { transform: "translate(" + dx * 0.5 + "px," + dy * 0.7 + "px) scale(1) rotate(" + (Math.random() * 60 - 30) + "deg)", opacity: 1, offset: 0.35 },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(.8) rotate(" + (Math.random() * 120 - 60) + "deg)", opacity: 0 },
+      ], { duration: 1400 + Math.random() * 900, delay: Math.random() * 250, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" })
+        .onfinish = (function (node) { return function () { node.remove(); }; })(h);
+    }
+  }
+
+  // Cuộn: ảnh bìa trôi chậm hơn nội dung (parallax) + đường dòng thời gian vẽ dần.
+  if (!reduced) {
+    var heroSec = $("hero"), heroPhoto = $("photo-hero"), heroWords = heroSec.querySelector(".hero-words");
+    var tl = $("timeline");
+    var queued = false;
+    var onScroll = function () {
+      queued = false;
+      var y = window.scrollY, hh = heroSec.offsetHeight;
+      if (y < hh) {
+        heroPhoto.style.transform = "translate3d(0," + (y * 0.32) + "px,0) scale(" + (1 + y / hh * 0.08) + ")";
+        heroWords.style.transform = "translate3d(0," + (y * 0.14) + "px,0)";
+        heroWords.style.opacity = Math.max(0, 1 - y / (hh * 0.7));
+      }
+      if (tl.children.length) {
+        var r = tl.getBoundingClientRect();
+        var p = (window.innerHeight * 0.8 - r.top) / r.height;
+        tl.style.setProperty("--p", Math.min(1, Math.max(0, p)));
+      }
+    };
+    window.addEventListener("scroll", function () {
+      if (!queued) { queued = true; requestAnimationFrame(onScroll); }
+    }, { passive: true });
+    onScroll();
   }
 })();

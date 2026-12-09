@@ -68,7 +68,7 @@ window.WEDDING = {
     teaser: "Trước ngày về chung một nhà, chúng mình muốn lưu lại đôi dòng về hành trình của hai đứa.",
     // Dòng thời gian — để mảng rỗng thì không hiện.
     timeline: [
-      // { date: "20.01.2021", title: "Lần đầu gặp nhau", text: "…" },
+      // { date: "20.01.2021", title: "Lần đầu gặp nhau", text: "…", photo: "assets/images/…" },  // `photo` không bắt buộc
     ],
     // VD: { q: "Lần đầu gặp nhau?", bride: "…", groom: "…" }
     items: [],
@@ -99,15 +99,40 @@ window.WEDDING = {
   // Danh xưng gợi ý trong form xác nhận tham dự.
   titles: ["Anh", "Chị", "Em", "Cô", "Chú", "Bác", "Bạn"],
 
-  // Lời chúc mẫu — khách bấm một phát là điền sẵn vào ô lời chúc.
-  wishSamples: [
-    "Chúc hai bạn trăm năm hạnh phúc, sớm sinh quý tử!",
-    "Chúc cô dâu chú rể bách niên giai lão, luôn yêu thương nhau như ngày đầu.",
-    "Mừng hạnh phúc hai bạn! Chúc gia đình nhỏ luôn đầy ắp tiếng cười.",
-    "Chúc hai bạn một đám cưới thật đẹp và một cuộc hôn nhân còn đẹp hơn thế.",
-    "Chúc vợ chồng son luôn thuận hoà, công việc hanh thông, con cái đủ đầy.",
-    "Chúc mừng ngày trọng đại! Mong hai bạn mãi nắm tay nhau đi hết chặng đường dài.",
-  ],
+  // Lời chúc mẫu theo danh xưng của khách — khách bấm một phát là điền sẵn vào ô lời chúc.
+  // Khóa `default` dùng khi chưa chọn danh xưng; `groups` gom danh xưng về cùng một bộ câu.
+  wishSamples: {
+    groups: { "Cô": "elder", "Chú": "elder", "Bác": "elder", "Anh": "older", "Chị": "older", "Em": "younger", "Bạn": "friend" },
+    default: [
+      "Chúc hai bạn trăm năm hạnh phúc, sớm sinh quý tử!",
+      "Chúc cô dâu chú rể bách niên giai lão, luôn yêu thương nhau như ngày đầu.",
+      "Mừng hạnh phúc hai bạn! Chúc gia đình nhỏ luôn đầy ắp tiếng cười.",
+    ],
+    // Cô / Chú / Bác -> gọi cô dâu chú rể là "cháu"
+    elder: [
+      "Chúc hai cháu trăm năm hạnh phúc, sớm có tin vui!",
+      "Chúc hai cháu bách niên giai lão, luôn yêu thương và nhường nhịn nhau.",
+      "Mừng hai cháu nên duyên! Chúc gia đình nhỏ luôn đầy ắp tiếng cười.",
+    ],
+    // Anh / Chị -> gọi là "em"
+    older: [
+      "Chúc hai em trăm năm hạnh phúc, sớm sinh quý tử nhé!",
+      "Chúc hai em luôn yêu thương, thuận hoà và cùng nhau đi hết chặng đường dài.",
+      "Mừng hạnh phúc hai em! Chúc gia đình nhỏ luôn đầy ắp tiếng cười.",
+    ],
+    // Em -> gọi là "anh chị"
+    younger: [
+      "Em chúc anh chị trăm năm hạnh phúc, sớm có tin vui ạ!",
+      "Chúc anh chị luôn yêu thương nhau như ngày đầu và thật nhiều niềm vui.",
+      "Mừng đám cưới anh chị! Chúc anh chị bách niên giai lão.",
+    ],
+    // Bạn -> gọi là "bạn"
+    friend: [
+      "Chúc hai bạn trăm năm hạnh phúc, sớm sinh quý tử!",
+      "Chúc bạn và nửa kia luôn yêu thương nhau, cuộc hôn nhân còn đẹp hơn đám cưới!",
+      "Mừng ngày trọng đại của bạn! Chúc hai bạn mãi nắm tay nhau đi hết chặng đường dài.",
+    ],
+  },
 
   // Lời chúc hiện sẵn trong sổ lưu bút (ngoài những lời chúc khách gửi).
   // VD: { name: "Gia đình bác Hùng", message: "Chúc hai cháu trăm năm hạnh phúc!" }
@@ -125,5 +150,5 @@ window.WEDDING = {
    * Để trống thì xác nhận chỉ lưu trên trình duyệt của khách — KHÔNG gửi về cho bạn,
    * và sổ lưu bút chỉ hiện những lời chúc khai báo sẵn ở `wishes`.
    */
-  rsvpEndpoint: "",
+  rsvpEndpoint: "https://script.google.com/macros/s/AKfycbxIEz8FCzGu6cONyYYc8mF9Ju7OYKPJH7hTO03ZtYr3annVPegWCRWJg7sR622hJhSZ/exec",
 };
