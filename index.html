@@ -70,19 +70,87 @@
     </defs>
   </svg>
 
-  <!-- Màn mở thiệp: hai tấm rèm nhung kéo sang hai bên như mở màn sân khấu -->
+  <!-- Màn mở thiệp: khung viền nhũ vàng, vầng trăng song hỷ, dãy núi và chim én; bấm nút để vào thiệp -->
   <div class="gate" id="gate" hidden>
-    <div class="curtain l" aria-hidden="true"></div>
-    <div class="curtain r" aria-hidden="true"></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="gate-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ecd49a"/>
+          <stop offset="1" stop-color="#b98f48"/>
+        </linearGradient>
+        <linearGradient id="gate-gold-soft" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f3e2b8"/>
+          <stop offset="1" stop-color="#d6b674"/>
+        </linearGradient>
+        <radialGradient id="gate-sun" cx=".4" cy=".35" r=".7">
+          <stop offset="0" stop-color="#fff6dc"/>
+          <stop offset="1" stop-color="#e9c97f"/>
+        </radialGradient>
+        <!-- Mây cuộn kiểu hoạ tiết truyền thống -->
+        <symbol id="gate-cloud" viewBox="0 0 200 70">
+          <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 54H150C166 54 172 38 160 32C158 18 138 14 130 26C122 10 96 10 90 28C78 20 62 26 64 40C52 36 42 44 48 54"/>
+            <path d="M130 26C140 28 142 40 132 42C126 43 123 37 128 35"/>
+            <path d="M90 28C100 30 103 42 94 45C88 46 85 40 90 38"/>
+            <path d="M30 64H120"/>
+            <path d="M150 20C152 10 166 6 174 14C184 10 194 18 190 28H172"/>
+            <path d="M174 14C180 18 178 26 172 26"/>
+          </g>
+        </symbol>
+        <!-- Chim én: hai cánh xoè + đuôi chẻ -->
+        <symbol id="gate-swallow" viewBox="0 0 64 50">
+          <path d="M2 14C14 10 24 14 31 24C36 12 48 4 62 4C52 10 44 20 41 30L49 46L38 35L33 48L31 33C23 31 12 26 2 14Z" fill="currentColor"/>
+        </symbol>
+      </defs>
+    </svg>
+    <svg class="gate-cloud c1" aria-hidden="true"><use href="#gate-cloud"/></svg>
+    <svg class="gate-cloud c2" aria-hidden="true"><use href="#gate-cloud"/></svg>
+    <svg class="gate-cloud c3" aria-hidden="true"><use href="#gate-cloud"/></svg>
     <div class="gate-inner">
-      <p class="gate-eyebrow">Thiệp mời cưới</p>
-      <p class="gate-mono" id="gate-mono" aria-hidden="true"></p>
+      <div class="gate-moon" aria-hidden="true">
+        <div class="gate-seal">
+          <!-- Chữ song hỷ vẽ bằng nét thẳng -->
+          <svg viewBox="0 0 80 90" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="square">
+            <path d="M5 11H75M20 3V21M60 3V21M9 21H31M49 21H71"/>
+            <path d="M11 30H29V43H11ZM51 30H69V43H51Z"/>
+            <path d="M13 49L16 54M27 49L24 54M53 49L56 54M67 49L64 54"/>
+            <path d="M3 60H77"/>
+            <path d="M11 68H29V84H11ZM51 68H69V84H51Z"/>
+          </svg>
+        </div>
+      </div>
       <p class="gate-names" id="gate-names"></p>
-      <p class="gate-date" id="gate-date"></p>
-      <p class="gate-to">Trân trọng kính mời</p>
+      <p class="gate-to"><span>Trân trọng kính mời</span></p>
       <p class="gate-guest" id="gate-guest"></p>
       <p class="gate-side" id="gate-side" hidden></p>
-      <button class="btn btn-gold" type="button" id="gate-btn">Mở thiệp</button>
+      <div class="gate-hills" aria-hidden="true">
+        <svg class="gate-bird b1"><use href="#gate-swallow"/></svg>
+        <svg class="gate-bird b2"><use href="#gate-swallow"/></svg>
+        <svg class="gate-range" viewBox="0 0 360 150">
+          <circle cx="207" cy="42" r="22" fill="#f1d893" opacity=".28"/>
+          <circle cx="207" cy="42" r="14" fill="url(#gate-sun)" stroke="#c9a35c" stroke-width="1"/>
+          <path d="M0 150V112C24 104 40 92 60 94C78 78 96 52 120 44C130 40 138 50 148 46C160 30 176 18 190 30C204 42 214 60 236 64C258 66 276 84 300 88C324 92 344 100 360 104V150Z" fill="url(#gate-gold-soft)"/>
+          <g fill="none" stroke="#b08a45" stroke-width="1" stroke-linecap="round" opacity=".55">
+            <path d="M120 44C124 62 116 80 104 96"/>
+            <path d="M148 46C150 60 144 70 140 82"/>
+            <path d="M190 30C192 50 182 66 172 86"/>
+            <path d="M190 30C200 48 204 62 200 80"/>
+            <path d="M236 64C236 78 228 88 222 98"/>
+            <path d="M60 94C62 102 58 108 54 114"/>
+            <path d="M300 88C300 96 296 102 292 108"/>
+          </g>
+          <path d="M0 150V124C30 118 48 100 76 104C100 86 124 74 150 82C172 70 196 78 214 94C238 104 262 98 288 108C316 116 340 120 360 122V150Z" fill="url(#gate-gold)" opacity=".92"/>
+          <g fill="none" stroke="#8f6c30" stroke-width="1" stroke-linecap="round" opacity=".45">
+            <path d="M76 104C80 114 76 122 70 130"/>
+            <path d="M150 82C154 96 148 108 142 120"/>
+            <path d="M214 94C216 104 212 112 208 120"/>
+            <path d="M288 108C288 116 284 122 280 128"/>
+          </g>
+          <path d="M0 150V136C40 130 70 122 104 128C140 116 176 120 210 130C250 124 300 134 360 136V150Z" fill="#b98f48"/>
+        </svg>
+      </div>
+      <p class="gate-tag">Chạm vào nút bên dưới để mở thiệp</p>
+      <button class="btn gate-btn" type="button" id="gate-btn">Mở thiệp</button>
     </div>
   </div>
 
@@ -90,7 +158,6 @@
     <!-- 1. Bìa thiệp -->
     <section class="hero" id="hero">
       <div class="hero-photo ph" id="photo-hero"></div>
-      <div class="petals" id="petals" aria-hidden="true"></div>
       <div class="hero-words">
         <p class="hero-eyebrow">Thiệp mời cưới</p>
         <h1 class="hero-names" id="hero-names"></h1>
@@ -127,7 +194,6 @@
     <!-- 4. Album ảnh -->
     <section class="gallery-sec" id="gallery-sec">
       <h2 class="label reveal">Album ảnh</h2>
-      <div class="marquee reveal" id="marquee" aria-hidden="true" hidden><div class="marquee-track" id="marquee-track"></div></div>
       <div class="gallery" id="gallery"></div>
     </section>
 
@@ -155,20 +221,11 @@
         <p class="venue-name reveal" id="venue-name"></p>
         <p class="venue-hall reveal" id="venue-hall"></p>
         <p class="body reveal" id="venue-address"></p>
-        <p class="travel reveal" id="travel" hidden></p>
         <div class="loc-actions reveal">
           <a class="btn btn-outline" id="venue-map" target="_blank" rel="noopener">Chỉ đường</a>
-          <p class="add-cal" id="add-cal"></p>
         </div>
       </div>
       <div class="map reveal" id="map"></div>
-    </section>
-
-    <!-- 7. Trang phục (ẩn nếu chưa điền `dresscode.note`) -->
-    <section class="dress" id="dress" hidden>
-      <h2 class="label reveal">Trang phục</h2>
-      <p class="body reveal" id="dress-note"></p>
-      <div class="swatches reveal" id="dress-colors"></div>
     </section>
 
     <!-- 8. Xác nhận tham dự -->
@@ -254,12 +311,6 @@
       <div class="gift-list" id="gift-list"></div>
     </section>
 
-    <!-- 11. Liên hệ (ẩn nếu `contacts` rỗng) -->
-    <section class="contact-sec" id="contact-sec" hidden>
-      <h2 class="label reveal">Liên hệ</h2>
-      <div class="contact-list" id="contact-list"></div>
-    </section>
-
     <footer class="foot dark">
       <svg class="sprig" aria-hidden="true"><use href="#sprig"/></svg>
       <p class="thanks">Trân trọng cảm ơn</p>
@@ -277,14 +328,6 @@
   <button id="menu-btn" class="fab fab-menu" type="button" aria-label="Mở mục lục" aria-expanded="false" aria-controls="menu-panel" hidden>
     <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
-
-  <div class="lightbox" id="lightbox" hidden>
-    <button type="button" class="lightbox-close" aria-label="Đóng">×</button>
-    <button type="button" class="lightbox-nav prev" aria-label="Ảnh trước"><svg width="26" height="26" aria-hidden="true"><use href="#chev"/></svg></button>
-    <img alt="">
-    <button type="button" class="lightbox-nav next" aria-label="Ảnh kế tiếp"><svg width="26" height="26" aria-hidden="true"><use href="#chev"/></svg></button>
-    <p class="lightbox-count" id="lightbox-count" aria-live="polite"></p>
-  </div>
 
   <script src="config.js"></script>
   <script src="lunar.js"></script>

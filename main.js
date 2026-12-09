@@ -110,22 +110,6 @@
   $("hero-names").append(W.bride.name + " ", el("span", "amp", "&"), " " + W.groom.name);
   $("hero-date").textContent = pad(party.d) + " · " + pad(party.m) + " · " + party.y;
 
-  // Cánh hoa rơi
-  if (!reduced) {
-    for (var i = 0, petals = wideMQ.matches ? 34 : 16; i < petals; i++) {
-      var p = el("span", "petal");
-      var size = 8 + Math.random() * 10;
-      p.style.cssText =
-        "left:" + (Math.random() * 100) + "%;" +
-        "width:" + size + "px;height:" + (size * 1.25) + "px;" +
-        "animation-duration:" + (9 + Math.random() * 9) + "s;" +
-        "animation-delay:" + (-Math.random() * 18) + "s;" +
-        "--drift:" + (Math.random() * 120 - 60) + "px;" +
-        "opacity:" + (0.45 + Math.random() * 0.45);
-      $("petals").appendChild(p);
-    }
-  }
-
   // Gợi ý cuộn xuống — ẩn ngay khi khách bắt đầu cuộn.
   var hint = $("scroll-hint");
   var hideHint = function () {
@@ -186,95 +170,13 @@
     $("story-items").appendChild(block);
   });
 
-  /* ---------- 4. Album ảnh + lightbox ---------- */
+  /* ---------- 4. Album ảnh ---------- */
   var gallery = W.photos.gallery || [];
-  var shots = gallery.filter(Boolean); // chỉ những ô đã có ảnh mới mở được lightbox
   if (!gallery.length) $("gallery-sec").hidden = true;
   gallery.forEach(function (src, i) {
-    var b = fx(el("button", "ph reveal"), "zoom", i % 3);
-    b.type = "button";
-    setPhoto(b, src);
-    if (src) {
-      b.setAttribute("aria-label", "Xem ảnh " + (i + 1));
-      b.addEventListener("click", function () { openLightbox(shots.indexOf(src), b); });
-    } else {
-      b.disabled = true;
-    }
-    $("gallery").appendChild(b);
-  });
-
-  // Dải ảnh tự trôi ngang phía trên album (chỉ khi có từ 4 ảnh thật trở lên).
-  if (shots.length >= 4 && !reduced) {
-    var track = $("marquee-track");
-    shots.concat(shots).forEach(function (src, i) {
-      var cell = el("div", "marquee-item ph");
-      setPhoto(cell, src);
-      cell.addEventListener("click", function () { openLightbox(i % shots.length, null); });
-      track.appendChild(cell);
-    });
-    track.style.animationDuration = (shots.length * 5) + "s";
-    $("marquee").hidden = false;
-  }
-
-  var lightbox = $("lightbox");
-  var lbImg = lightbox.querySelector("img");
-  var lbCount = $("lightbox-count");
-  var lbClose = lightbox.querySelector(".lightbox-close");
-  var lbIndex = 0;
-  var lastFocus = null;
-
-  function showShot(i) {
-    lbIndex = (i + shots.length) % shots.length;
-    lbImg.classList.remove("swap");
-    void lbImg.offsetWidth; // khởi động lại hiệu ứng mỗi lần đổi ảnh
-    lbImg.classList.add("swap");
-    lbImg.src = shots[lbIndex];
-    lbImg.alt = "Ảnh cưới " + (lbIndex + 1) + " trên " + shots.length;
-    lbCount.textContent = (lbIndex + 1) + " / " + shots.length;
-    lightbox.querySelectorAll(".lightbox-nav").forEach(function (n) { n.hidden = shots.length < 2; });
-  }
-  function openLightbox(i, from) {
-    if (i < 0) return;
-    lastFocus = from;
-    showShot(i);
-    lightbox.hidden = false;
-    document.documentElement.classList.add("locked");
-    lbClose.focus();
-  }
-  function closeLightbox() {
-    lightbox.hidden = true;
-    document.documentElement.classList.remove("locked");
-    lbImg.removeAttribute("src");
-    if (lastFocus) lastFocus.focus();
-  }
-  lbClose.addEventListener("click", closeLightbox);
-  lightbox.querySelector(".prev").addEventListener("click", function () { showShot(lbIndex - 1); });
-  lightbox.querySelector(".next").addEventListener("click", function () { showShot(lbIndex + 1); });
-  // Bấm ra vùng nền thì đóng; bấm vào chính tấm ảnh thì không.
-  lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
-
-  // Vuốt trái / phải trên điện thoại
-  var touchX = null;
-  lightbox.addEventListener("touchstart", function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
-  lightbox.addEventListener("touchend", function (e) {
-    if (touchX === null) return;
-    var dx = e.changedTouches[0].clientX - touchX;
-    touchX = null;
-    if (Math.abs(dx) > 50) showShot(lbIndex + (dx < 0 ? 1 : -1));
-  }, { passive: true });
-
-  document.addEventListener("keydown", function (e) {
-        if (lightbox.hidden) return;
-    if (e.key === "Escape") closeLightbox();
-    else if (e.key === "ArrowRight") showShot(lbIndex + 1);
-    else if (e.key === "ArrowLeft") showShot(lbIndex - 1);
-    else if (e.key === "Tab") {
-      // Giữ tiêu điểm bàn phím bên trong lightbox
-      var focusable = [].slice.call(lightbox.querySelectorAll("button:not([hidden])"));
-      var idx = focusable.indexOf(document.activeElement);
-      e.preventDefault();
-      focusable[(idx + (e.shiftKey ? -1 : 1) + focusable.length) % focusable.length].focus();
-    }
+    var cell = fx(el("div", "ph reveal"), "zoom", i % 3);
+    setPhoto(cell, src);
+    $("gallery").appendChild(cell);
   });
 
   /* ---------- 5. Ngày chung đôi: lịch tháng + đếm ngược ---------- */
@@ -341,13 +243,11 @@
   if (party.at - Date.now() > 0) timer = setInterval(tick, 1000);
 
   /* ---------- 6. Địa điểm + bản đồ nhúng ---------- */
-  var place = W.party.hall ? W.party.place + " · " + W.party.hall : W.party.place;
   $("venue-kind").textContent = W.party.kind;
   $("venue-name").textContent = W.party.place;
   $("venue-hall").textContent = W.party.hall;
   $("venue-address").textContent = W.party.address;
   $("venue-map").href = mapsLink(W.party.mapQuery);
-  if (W.travel) { $("travel").textContent = W.travel; $("travel").hidden = false; }
 
   var frame = el("iframe");
   frame.title = "Bản đồ " + W.party.place;
@@ -356,63 +256,8 @@
   frame.src = "https://maps.google.com/maps?q=" + encodeURIComponent(W.party.mapQuery) + "&z=15&ie=UTF8&output=embed";
   $("map").appendChild(frame);
 
-  // Lưu vào lịch: Google (mọi nền tảng) + .ics (Lịch của iPhone, Outlook)
-  (function addToCalendar() {
-    var box = $("add-cal");
-    var endAt = new Date(party.at.getTime() + 4 * 3600 * 1000);
-    var stamp = function (d) { return d.toISOString().replace(/[-:]|\.\d{3}/g, ""); };
-
-    var g = el("a", "", "Google Lịch");
-    g.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-      "&text=" + encodeURIComponent(W.party.title + " " + couple) +
-      "&dates=" + stamp(party.at) + "/" + stamp(endAt) +
-      "&location=" + encodeURIComponent(place + ", " + W.party.address);
-    g.target = "_blank";
-    g.rel = "noopener";
-
-    // Chuỗi .ics chỉ dựng lúc bấm nên không tốn gì khi khách không dùng.
-    var ics = el("a", "", "iPhone / Outlook");
-    ics.download = "tiec-cuoi.ics";
-    ics.href = "#";
-    ics.addEventListener("click", function (e) {
-      if (ics.dataset.ready) return;        // lần bấm thứ hai: để trình duyệt tải thật
-      e.preventDefault();
-      var esc = function (s) { return String(s).replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"); };
-      var lines = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//thiep-cuoi//VI", "CALSCALE:GREGORIAN",
-        "BEGIN:VEVENT",
-        "UID:" + party.y + pad(party.m) + pad(party.d) + "-tiec-cuoi@thiep-cuoi",
-        "DTSTAMP:" + stamp(new Date()),
-        "DTSTART:" + stamp(party.at),
-        "DTEND:" + stamp(endAt),
-        "SUMMARY:" + esc(W.party.title + " " + couple),
-        "LOCATION:" + esc(place + ", " + W.party.address),
-        "DESCRIPTION:" + esc("Thiệp cưới: " + location.origin + location.pathname),
-        "END:VEVENT", "END:VCALENDAR",
-      ];
-      ics.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
-      ics.dataset.ready = "1";
-      ics.click();
-    });
-
-    box.append(el("span", "", "Lưu vào lịch: "), g, el("span", "", " · "), ics);
-  })();
-
-  /* ---------- 7. Trang phục ---------- */
-  var dress = W.dresscode || {};
-  if (dress.note) {
-    $("dress").hidden = false;
-    $("dress-note").textContent = dress.note;
-    (dress.colors || []).forEach(function (c) {
-      var s = el("span", "swatch");
-      s.style.background = c;
-      s.title = c;
-      $("dress-colors").appendChild(s);
-    });
-  }
-
   /* ---------- 10. Mừng cưới ---------- */
-  // Nút sao chép dùng chung (số tài khoản, số điện thoại)
+  // Nút sao chép số tài khoản
   function copyBtn(value, label) {
     var b = el("button", "btn btn-outline btn-sm", label);
     b.type = "button";
@@ -440,21 +285,6 @@
       if (g.holder) card.appendChild(el("p", "", g.holder));
       if (g.account) card.appendChild(copyBtn(g.account, "Sao chép số tài khoản"));
       $("gift-list").appendChild(card);
-    });
-  }
-
-  /* ---------- 11. Liên hệ ---------- */
-  var contacts = (W.contacts || []).filter(function (c) { return c.phone; });
-  if (contacts.length) {
-    $("contact-sec").hidden = false;
-    contacts.forEach(function (c) {
-      var card = fx(el("div", "contact-card reveal"), "zoom", $("contact-list").children.length);
-      if (c.label) card.appendChild(el("p", "contact-label", c.label));
-      if (c.name) card.appendChild(el("p", "contact-name", c.name));
-      var tel = el("a", "contact-phone", c.phone);
-      tel.href = "tel:" + c.phone.replace(/[^\d+]/g, "");
-      card.append(tel, copyBtn(c.phone, "Sao chép số"));
-      $("contact-list").appendChild(card);
     });
   }
 
@@ -506,12 +336,8 @@
   /* ---------- Màn mở thiệp (tắt bằng gate: false trong config hoặc ?gate=0) ---------- */
   var gate = $("gate");
   if (W.gate !== false && qs.get("gate") !== "0") {
-    var m = $("gate-mono");
-    // Hai chữ cái đầu lồng vào nhau trong vòng tròn, dấu & nhỏ ở giữa.
-    m.append(el("span", "mono-a", W.bride.short.charAt(0)), el("i", "", "&"), el("span", "mono-b", W.groom.short.charAt(0)));
-    $("gate-names").textContent = W.bride.name + " – " + W.groom.name;
-    $("gate-date").textContent = party.dots;
-    $("gate-guest").textContent = guest || "Quý khách";
+    $("gate-names").append(W.bride.name + "\u00a0", el("span", "amp", "&"), " " + W.groom.name); // dấu & luôn đi cùng tên đầu
+    $("gate-guest").textContent = guest;
     var sideLabel = side && W.sideLabels && W.sideLabels[side];
     if (sideLabel) { $("gate-side").textContent = sideLabel; $("gate-side").hidden = false; }
     gate.hidden = false;
@@ -522,7 +348,6 @@
     var ready = function () {
       gateBtn.disabled = false;
       gateBtn.textContent = "Mở thiệp";
-      gateBtn.focus();
     };
     if (heroImg && !heroImg.complete) {
       gateBtn.disabled = true;
@@ -530,23 +355,16 @@
       heroImg.addEventListener("load", ready);
       heroImg.addEventListener("error", ready);
       setTimeout(ready, 3000); // mạng chậm thì cũng không bắt khách chờ mãi
-    } else {
-      gateBtn.focus();
     }
 
     gateBtn.addEventListener("click", function () {
       if (gate.classList.contains("opening")) return;
       if (audio) fadeIn(); // cú chạm này cho phép trình duyệt phát nhạc
-      // Chữ mờ đi, hai tấm rèm kéo sang hai bên, diềm kéo lên, rồi cả màn tan.
-      gate.classList.add("opening");
-      // Cho cuộn ngay từ lúc rèm bắt đầu mở (thanh cuộn vốn đã có sẵn nên bố cục không xô).
+      // Cả màn mờ dần để lộ bìa thiệp.
+      gate.classList.add("opening", "open");
       document.documentElement.classList.remove("gate-lock");
-      // Chữ trên bìa thiệp bắt đầu hiện khi rèm vừa hé.
-      setTimeout(function () { document.documentElement.classList.remove("gate-wait"); }, reduced ? 0 : 900);
-      setTimeout(function () {
-        gate.classList.add("open");
-        setTimeout(function () { gate.hidden = true; }, 900);
-      }, reduced ? 0 : 2300);
+      setTimeout(function () { document.documentElement.classList.remove("gate-wait"); }, reduced ? 0 : 400);
+      setTimeout(function () { gate.hidden = true; }, 1000);
     });
   } else if (audio) {
     // Không có màn mở thiệp: bật nhạc ở lần chạm đầu tiên của khách.
@@ -816,10 +634,12 @@
   (W.titles || []).forEach(function (t) { wishTitle.appendChild(new Option(t, t)); });
   enhanceSelect(wishTitle);
 
-  // Gợi ý lời chúc theo danh xưng (Cô/Chú/Bác -> "cháu", Anh/Chị -> "em", Em -> "anh chị", Bạn -> "bạn").
+  // Gợi ý lời chúc: cùng một bộ câu mẫu, chỉ đổi cách xưng hô {c} theo danh xưng khách chọn.
   function renderSamples() {
     var ws = W.wishSamples || {};
-    var list = Array.isArray(ws) ? ws : (ws[(ws.groups || {})[wishTitle.value]] || ws.default || []);
+    var names = ws.couple || {};
+    var who = names[wishTitle.value] || names.default || "hai bạn";
+    var list = (ws.list || []).map(function (t) { return t.replace(/\{c\}/g, who); });
     var box = $("wish-samples");
     box.textContent = "";
     list.forEach(function (s) {
@@ -925,7 +745,6 @@
       wishSubmit.textContent = "Đã gửi ✓";
       allWishes.unshift({ name: (data.title ? data.title + " " : "") + data.name, message: data.message });
       renderWishes(0, 1);
-      burstHearts(wishSubmit);
     };
     if (!W.rsvpEndpoint) { done(); return; }
     wishSubmit.disabled = true;
@@ -997,8 +816,8 @@
     // `focus`: ô được đưa con trỏ vào sau khi cuộn tới nơi.
     var items = [
       { id: "invite", icon: "invite", label: "Thiệp mời" },
-      { id: "wishes-sec", icon: "wish", label: "Sổ lưu bút", focus: wishName },
       { id: "rsvp", icon: "rsvp", label: "Xác nhận tham dự", focus: nameInput },
+      { id: "wishes-sec", icon: "wish", label: "Sổ lưu bút", focus: wishName },
       { id: "gift", icon: "gift", label: "Mừng cưới" },
     ].filter(function (it) { return !$(it.id).hidden; });
 
@@ -1039,25 +858,6 @@
   document.querySelectorAll("#countdown > div").forEach(function (n, i) { n.style.setProperty("--d", (i * 120) + "ms"); });
   document.querySelectorAll(".rsvp-form").forEach(function (n) { fx(n, "zoom"); });
   document.querySelectorAll(".reveal:not(.in)").forEach(watch);
-
-  // Bắn tim từ nút gửi khi lời chúc gửi thành công.
-  function burstHearts(from) {
-    if (reduced || !from.animate) return;
-    var r = from.getBoundingClientRect();
-    for (var i = 0; i < 22; i++) {
-      var h = el("span", "burst-heart", i % 4 === 0 ? "✦" : "♥");
-      var size = 12 + Math.random() * 16;
-      h.style.cssText = "left:" + (r.left + r.width * Math.random()) + "px;top:" + (r.top + r.height / 2) + "px;font-size:" + size + "px";
-      document.body.appendChild(h);
-      var dx = (Math.random() - 0.5) * 260, dy = -(120 + Math.random() * 240);
-      h.animate([
-        { transform: "translate(0,0) scale(.4) rotate(0deg)", opacity: 0 },
-        { transform: "translate(" + dx * 0.5 + "px," + dy * 0.7 + "px) scale(1) rotate(" + (Math.random() * 60 - 30) + "deg)", opacity: 1, offset: 0.35 },
-        { transform: "translate(" + dx + "px," + dy + "px) scale(.8) rotate(" + (Math.random() * 120 - 60) + "deg)", opacity: 0 },
-      ], { duration: 1400 + Math.random() * 900, delay: Math.random() * 250, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" })
-        .onfinish = (function (node) { return function () { node.remove(); }; })(h);
-    }
-  }
 
   // Cuộn: ảnh bìa trôi chậm hơn nội dung (parallax) + đường dòng thời gian vẽ dần.
   if (!reduced) {

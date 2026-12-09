@@ -29,14 +29,11 @@ sửa ở đó nếu muốn đổi chữ.
   Muốn ghi đè thì thêm `lunar: "Tức ngày …"` vào `party`.
 - Đếm ngược, lịch tháng và bản đồ nhúng đều lấy theo `party`; bản đồ tìm theo `mapQuery`.
   Qua ngày cưới, đếm ngược tự đổi thành `countdownToday` rồi `countdownDone`.
-  Nút "Lưu vào lịch" sinh sẵn link Google Lịch và file `.ics` cho iPhone / Outlook.
 - `story.timeline`: dòng thời gian chuyện tình yêu (`{ date, title, text }`).
   `story.items`: các câu hỏi – trả lời kiểu phỏng vấn. Để trống cái nào thì cái đó ẩn.
-- `dresscode`: `note` + `colors` (mã màu) → hiện phần Trang phục với các chấm màu.
-- `travel`: hướng dẫn gửi xe / đi lại, hiện dưới địa chỉ ở phần Địa điểm.
-- `contacts`: số điện thoại ngày cưới, kèm nút gọi và nút sao chép.
 - **Mừng cưới**: điền `gifts` (ngân hàng, số tài khoản, chủ tài khoản, ảnh QR) thì phần này mới hiện.
 - **Lời chúc mẫu** (`wishSamples`): khách bấm một phát là điền sẵn vào ô lời chúc.
+  Sửa câu mẫu ở `list`; `{c}` tự đổi thành "hai cháu / hai em / anh chị / hai bạn" theo danh xưng khách chọn (`couple`).
 - Nhạc: bỏ vào `assets/music/`, điền vào `music`. Nhạc vào êm dần, và chỉ phát sau khi khách
   bấm "Mở thiệp" hoặc chạm lần đầu (trình duyệt chặn autoplay).
 - **Bộ màu**: `theme` = `"mocha"` (nâu sữa + be — đang dùng), `"emerald"` (xanh lục bảo + vàng),
@@ -53,9 +50,10 @@ sửa ở đó nếu muốn đổi chữ.
   | `--paper-deep` | `#e5d6c7` | nền phụ (mảng xen kẽ) |
   | `--olive` / `--ph-end` | `#ac8c75` | hoạ tiết, lá, khung giữ chỗ ảnh |
   | `--primary` | `#624b3d` | chữ tiêu đề + mảng nền tối |
-- **Màn "Mở thiệp"**: `gate: false` để tắt (hoặc `?gate=0` trên link).
+- **Màn "Mở thiệp"**: nền sáng viền nhũ vàng, vầng trăng song hỷ, dãy núi và đôi chim én; khách bấm nút thì mới xem được thiệp
+  và nhạc bắt đầu phát. `gate: false` để tắt (hoặc `?gate=0` trên link).
 - **Hai nút nổi ở đáy màn hình**: góc trái là bật/tắt nhạc, góc phải là nút ba gạch mở mục lục
-  (Thiệp mời · Gửi lời chúc · Xác nhận tham dự · Mừng cưới). Mục nào trỏ tới phần đang ẩn
+  (Thiệp mời · Xác nhận tham dự · Sổ lưu bút · Mừng cưới). Mục nào trỏ tới phần đang ẩn
   thì tự biến mất khỏi mục lục. Cả hai nút chỉ hiện sau khi khách cuộn qua bìa thiệp.
 
 ## Ảnh xem trước khi gửi qua Zalo / Messenger
@@ -141,9 +139,9 @@ Thư mục này là site tĩnh — kéo thả lên Netlify / Cloudflare Pages / 
 
 ```
 index.html   bìa thiệp → lời mời + hai họ → chuyện chúng mình → album ảnh → ngày chung đôi
-             → địa điểm → trang phục → xác nhận tham dự → sổ lưu bút → mừng cưới → liên hệ
+             → địa điểm → xác nhận tham dự → sổ lưu bút → mừng cưới
 styles.css   giao diện (toàn bộ màu nằm ở các biến đầu file)
-main.js      đổ dữ liệu từ config, cánh hoa rơi, đếm ngược, lịch tháng, bản đồ, album,
+main.js      đổ dữ liệu từ config, đếm ngược, lịch tháng, bản đồ, album,
              nhạc, RSVP, sổ lưu bút, mục lục nút ba gạch
 lunar.js     đổi dương lịch → âm lịch (thuật toán Hồ Ngọc Đức)
 config.js    nội dung thiệp
