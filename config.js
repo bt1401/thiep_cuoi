@@ -78,7 +78,7 @@ window.WEDDING = {
   giftNote: "Sự hiện diện của bạn là món quà quý nhất. Nếu muốn gửi thêm lời chúc phúc, bạn có thể gửi tại đây.",
   gifts: [
     { label: "Cô dâu", bank: "", account: "", holder: "", qr: "" },
-    { label: "Chú rể", bank: "", account: "", holder: "", qr: "assets/images/qr_chure.png" },
+    { label: "Chú rể", bank: "", account: "", holder: "", qr: "" },
   ],
 
   // Danh xưng gợi ý trong form xác nhận tham dự.

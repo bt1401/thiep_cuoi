@@ -70,21 +70,21 @@
     </defs>
   </svg>
 
-  <!-- Màn mở thiệp: khung viền nhũ vàng, vầng trăng song hỷ, dãy núi và chim én; bấm nút để vào thiệp -->
+  <!-- Màn mở thiệp: khung viền nhũ theo bộ màu, vầng trăng song hỷ, dãy núi và chim én; bấm nút để vào thiệp -->
   <div class="gate" id="gate" hidden>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="gate-gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ecd49a"/>
-          <stop offset="1" stop-color="#b98f48"/>
+          <stop offset="0" style="stop-color: var(--g-light)"/>
+          <stop offset="1" style="stop-color: var(--g)"/>
         </linearGradient>
         <linearGradient id="gate-gold-soft" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#f3e2b8"/>
-          <stop offset="1" stop-color="#d6b674"/>
+          <stop offset="0" style="stop-color: var(--g-light)"/>
+          <stop offset="1" style="stop-color: var(--g)"/>
         </linearGradient>
         <radialGradient id="gate-sun" cx=".4" cy=".35" r=".7">
-          <stop offset="0" stop-color="#fff6dc"/>
-          <stop offset="1" stop-color="#e9c97f"/>
+          <stop offset="0" style="stop-color: var(--g-glow)"/>
+          <stop offset="1" style="stop-color: var(--g-light)"/>
         </radialGradient>
         <!-- Mây cuộn kiểu hoạ tiết truyền thống -->
         <symbol id="gate-cloud" viewBox="0 0 200 70">
@@ -127,10 +127,10 @@
         <svg class="gate-bird b1"><use href="#gate-swallow"/></svg>
         <svg class="gate-bird b2"><use href="#gate-swallow"/></svg>
         <svg class="gate-range" viewBox="0 0 360 150">
-          <circle cx="207" cy="42" r="22" fill="#f1d893" opacity=".28"/>
-          <circle cx="207" cy="42" r="14" fill="url(#gate-sun)" stroke="#c9a35c" stroke-width="1"/>
-          <path d="M0 150V112C24 104 40 92 60 94C78 78 96 52 120 44C130 40 138 50 148 46C160 30 176 18 190 30C204 42 214 60 236 64C258 66 276 84 300 88C324 92 344 100 360 104V150Z" fill="url(#gate-gold-soft)"/>
-          <g fill="none" stroke="#b08a45" stroke-width="1" stroke-linecap="round" opacity=".55">
+          <circle cx="207" cy="42" r="22" style="fill: var(--g-light)" opacity=".4"/>
+          <circle cx="207" cy="42" r="14" fill="url(#gate-sun)" style="stroke: var(--g)" stroke-width="1"/>
+          <path d="M0 150V112C24 104 40 92 60 94C78 78 96 52 120 44C130 40 138 50 148 46C160 30 176 18 190 30C204 42 214 60 236 64C258 66 276 84 300 88C324 92 344 100 360 104V150Z" fill="url(#gate-gold-soft)" opacity=".7"/>
+          <g fill="none" style="stroke: var(--g-deep)" stroke-width="1" stroke-linecap="round" opacity=".55">
             <path d="M120 44C124 62 116 80 104 96"/>
             <path d="M148 46C150 60 144 70 140 82"/>
             <path d="M190 30C192 50 182 66 172 86"/>
@@ -140,13 +140,13 @@
             <path d="M300 88C300 96 296 102 292 108"/>
           </g>
           <path d="M0 150V124C30 118 48 100 76 104C100 86 124 74 150 82C172 70 196 78 214 94C238 104 262 98 288 108C316 116 340 120 360 122V150Z" fill="url(#gate-gold)" opacity=".92"/>
-          <g fill="none" stroke="#8f6c30" stroke-width="1" stroke-linecap="round" opacity=".45">
+          <g fill="none" style="stroke: var(--g-deep)" stroke-width="1" stroke-linecap="round" opacity=".45">
             <path d="M76 104C80 114 76 122 70 130"/>
             <path d="M150 82C154 96 148 108 142 120"/>
             <path d="M214 94C216 104 212 112 208 120"/>
             <path d="M288 108C288 116 284 122 280 128"/>
           </g>
-          <path d="M0 150V136C40 130 70 122 104 128C140 116 176 120 210 130C250 124 300 134 360 136V150Z" fill="#b98f48"/>
+          <path d="M0 150V136C40 130 70 122 104 128C140 116 176 120 210 130C250 124 300 134 360 136V150Z" style="fill: var(--g)"/>
         </svg>
       </div>
       <p class="gate-tag">Chạm vào nút bên dưới để mở thiệp</p>

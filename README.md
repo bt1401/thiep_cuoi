@@ -50,7 +50,7 @@ sửa ở đó nếu muốn đổi chữ.
   | `--paper-deep` | `#e5d6c7` | nền phụ (mảng xen kẽ) |
   | `--olive` / `--ph-end` | `#ac8c75` | hoạ tiết, lá, khung giữ chỗ ảnh |
   | `--primary` | `#624b3d` | chữ tiêu đề + mảng nền tối |
-- **Màn "Mở thiệp"**: nền sáng viền nhũ vàng, vầng trăng song hỷ, dãy núi và đôi chim én; khách bấm nút thì mới xem được thiệp
+- **Màn "Mở thiệp"**: vầng trăng song hỷ, dãy núi và đôi chim én, màu ăn theo bộ màu `theme`; khách bấm nút thì mới xem được thiệp
   và nhạc bắt đầu phát. `gate: false` để tắt (hoặc `?gate=0` trên link).
 - **Hai nút nổi ở đáy màn hình**: góc trái là bật/tắt nhạc, góc phải là nút ba gạch mở mục lục
   (Thiệp mời · Xác nhận tham dự · Sổ lưu bút · Mừng cưới). Mục nào trỏ tới phần đang ẩn
