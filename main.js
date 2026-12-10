@@ -20,11 +20,14 @@
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Hiệu ứng xuất hiện khi cuộn ---------- */
-  // watch(node): bật class `in` khi phần tử lọt vào màn hình, tắt khi ra ngoài (hiệu ứng lặp mỗi lần cuộn tới). Gọi được cho cả phần tử dựng sau.
+  // watch(node): bật class `in` khi phần tử lọt vào màn hình lần đầu. Gọi được cho cả phần tử dựng sau.
+  // Chỉ chạy MỘT lần rồi thôi theo dõi: nếu đặt lại mỗi khi ra khỏi màn hình thì lúc khách đổi chiều cuộn
+  // trên điện thoại, cả loạt phần tử phải chạy lại hiệu ứng cùng lúc và trang bị khựng.
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
-      // Lọt vào màn hình thì chạy hiệu ứng; ra khỏi màn hình thì đặt lại để lần cuộn tới sau chạy lại.
-      en.target.classList.toggle("in", en.isIntersecting);
+      if (!en.isIntersecting) return;
+      en.target.classList.add("in");
+      io.unobserve(en.target);
     });
   }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
   var watch = function (n) { if (io) io.observe(n); else n.classList.add("in"); };
@@ -235,6 +238,15 @@
     n.dataset.set = "1";
     n.textContent = text;
     if (first || reduced) return;
+    // Web Animations: không ép trình duyệt tính lại bố cục mỗi giây (tránh khựng khi đang cuộn).
+    if (n.animate) {
+      n.animate([
+        { transform: "rotateX(-90deg)", opacity: 0 },
+        { transform: "rotateX(18deg)", opacity: 1, offset: 0.6 },
+        { transform: "none", opacity: 1 },
+      ], { duration: 550, easing: "cubic-bezier(.3, .9, .3, 1)" });
+      return;
+    }
     n.classList.remove("flip");
     void n.offsetWidth;
     n.classList.add("flip");
@@ -410,7 +422,13 @@
     var h = f.offsetHeight - (moreBtn.hidden ? 0 : moreBtn.offsetHeight + 24);
     if (h > 200) wishesBox.style.setProperty("--gb-h", h + "px");
   }
-  window.addEventListener("resize", syncWishHeight);
+  // Trên điện thoại, thanh địa chỉ ẩn/hiện khi đổi chiều cuộn cũng bắn `resize` — chỉ tính lại khi đổi bề ngang.
+  var lastW = window.innerWidth;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    syncWishHeight();
+  });
   if (window.ResizeObserver) new ResizeObserver(syncWishHeight).observe($("wish-form"));
   renderWishes();
 
